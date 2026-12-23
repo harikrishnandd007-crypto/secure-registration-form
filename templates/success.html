@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registration Successful</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <main class="container">
+    <h1>Registration Complete</h1>
+    <p class="success-banner">Your submission passed all server-side validations.</p>
+
+    <dl class="summary-list">
+      <dt>Full Name</dt>
+      <dd>{{ data.full_name }}</dd>
+
+      <dt>Email</dt>
+      <dd>{{ data.email }}</dd>
+
+      <dt>Phone</dt>
+      <dd>{{ data.phone }}</dd>
+
+      <dt>Age</dt>
+      <dd>{{ data.age }}</dd>
+
+      <dt>Plan</dt>
+      <dd>{{ data.plan }}</dd>
+
+      <dt>Interests</dt>
+      <dd>{{ data.interests | join(', ') }}</dd>
+
+      <dt>Uploaded Document</dt>
+      <dd>{{ data.document_name }} ({{ data.document_size_kb }} KB)</dd>
+
+      <dt>Account Tier (Verified Hidden Field)</dt>
+      <dd>{{ data.account_tier }}</dd>
+    </dl>
+
+    <p><a href="/" class="back-link">Register another account</a></p>
+  </main>
+</body>
+</html>

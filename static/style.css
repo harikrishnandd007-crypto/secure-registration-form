@@ -1,0 +1,216 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: #f4f6f9;
+  color: #1f2937;
+  line-height: 1.5;
+  margin: 0;
+  padding: 2rem 1rem;
+}
+
+.container {
+  max-width: 620px;
+  margin: 0 auto;
+  background: #ffffff;
+  padding: 2rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+h1 {
+  margin-top: 0;
+  margin-bottom: 0.25rem;
+}
+
+.subtitle {
+  color: #4b5563;
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+}
+
+.step-indicator {
+  display: flex;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+}
+
+.step-indicator[hidden] {
+  display: none;
+}
+
+.step-indicator li {
+  flex: 1;
+  text-align: center;
+  padding: 0.5rem;
+  background: #e5e7eb;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.step-indicator li[aria-current="step"] {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+.form-step {
+  margin-bottom: 1.5rem;
+}
+
+/* Multi-step hiding applies ONLY when JavaScript is active */
+.js-enabled .form-step {
+  display: none;
+}
+
+.js-enabled .form-step.is-active {
+  display: block;
+}
+
+.field-group {
+  margin-bottom: 1.25rem;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="tel"],
+input[type="number"],
+input[type="file"] {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 2px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+input:focus,
+button:focus {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+input[aria-invalid="true"],
+fieldset[aria-invalid="true"] {
+  border-color: #b91c1c;
+  background-color: #fef2f2;
+}
+
+fieldset {
+  border: 2px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+legend {
+  font-weight: 700;
+  padding: 0 0.4rem;
+}
+
+.choice-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.choice-item label {
+  margin-bottom: 0;
+  font-weight: 400;
+}
+
+.hint {
+  display: block;
+  font-size: 0.85rem;
+  color: #4b5563;
+  margin-top: 0.25rem;
+}
+
+.error-msg {
+  color: #b91c1c;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin: 0.35rem 0 0;
+  min-height: 1.2em;
+}
+
+.alert-banner {
+  background: #fee2e2;
+  border-left: 5px solid #b91c1c;
+  color: #7f1d1d;
+  padding: 1rem;
+  border-radius: 6px;
+  margin-bottom: 1.5rem;
+}
+
+.success-banner {
+  background: #dcfce7;
+  border-left: 5px solid #15803d;
+  color: #14532d;
+  padding: 1rem;
+  border-radius: 6px;
+}
+
+.step-actions,
+.submit-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.step-actions[hidden],
+button[hidden] {
+  display: none;
+}
+
+button {
+  padding: 0.7rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-next,
+.btn-submit {
+  background: #1d4ed8;
+  color: #ffffff;
+  margin-left: auto;
+}
+
+.btn-prev {
+  background: #e5e7eb;
+  color: #1f2937;
+}
+
+.summary-list {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 0.75rem 1rem;
+  margin: 1.5rem 0;
+}
+
+.summary-list dt {
+  font-weight: 700;
+}
+
+.summary-list dd {
+  margin: 0;
+  word-break: break-word;
+}

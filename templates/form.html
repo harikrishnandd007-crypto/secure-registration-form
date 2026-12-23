@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Step Registration Form</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <main class="container">
+    <h1>Account Registration</h1>
+    <p class="subtitle">All fields marked with * are required.</p>
+
+    {% if errors.get('tamper') %}
+      <div class="alert-banner" role="alert" tabindex="-1" id="tamper-alert">
+        <strong>Request Rejected:</strong> {{ errors['tamper'] }}
+      </div>
+    {% endif %}
+
+    <!-- Progress indicator shown only when JavaScript enables multi-step mode -->
+    <ol class="step-indicator" aria-label="Registration progress" hidden>
+      <li data-step-indicator="1" aria-current="step">1. Account</li>
+      <li data-step-indicator="2">2. Profile &amp; Plan</li>
+      <li data-step-indicator="3">3. Interests &amp; Upload</li>
+    </ol>
+
+    <form
+      id="registration-form"
+      method="POST"
+      action="/"
+      enctype="multipart/form-data"
+      data-first-error="{{ first_error_field or '' }}"
+    >
+      <!-- Hidden fields signed with server-side HMAC to detect DevTools tampering -->
+      <input type="hidden" name="account_tier" value="{{ account_tier }}" />
+      <input type="hidden" name="tier_signature" value="{{ tier_signature }}" />
+
+      <!-- STEP 1: ACCOUNT CREDENTIALS -->
+      <section class="form-step" data-step="1" aria-labelledby="step-1-heading">
+        <h2 id="step-1-heading">Step 1: Account Details</h2>
+
+        <div class="field-group">
+          <label for="full_name">Full Name *</label>
+          <input
+            type="text"
+            id="full_name"
+            name="full_name"
+            value="{{ form_data.get('full_name', '') }}"
+            required
+            minlength="2"
+            maxlength="50"
+            autocomplete="name"
+            aria-describedby="full_name-hint full_name-error"
+            aria-invalid="{{ 'true' if errors.get('full_name') else 'false' }}"
+            {% if first_error_field == 'full_name' %}autofocus{% endif %}
+          />
+          <small id="full_name-hint" class="hint">2 to 50 characters.</small>
+          <p id="full_name-error" class="error-msg" role="alert">
+            {% if errors.get('full_name') %}Error: {{ errors['full_name'] }}{% endif %}
+          </p>
+        </div>
+
+        <div class="field-group">
+          <label for="email">Email Address *</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            value="{{ form_data.get('email', '') }}"
+            required
+            maxlength="100"
+            autocomplete="email"
+            aria-describedby="email-error"
+            aria-invalid="{{ 'true' if errors.get('email') else 'false' }}"
+            {% if first_error_field == 'email' %}autofocus{% endif %}
+          />
+          <p id="email-error" class="error-msg" role="alert">
+            {% if errors.get('email') %}Error: {{ errors['email'] }}{% endif %}
+          </p>
+        </div>
+
+        <div class="field-group">
+          <label for="password">Password *</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            required
+            minlength="8"
+            maxlength="64"
+            autocomplete="new-password"
+            aria-describedby="password-hint password-error"
+            aria-invalid="{{ 'true' if errors.get('password') else 'false' }}"
+            {% if first_error_field == 'password' %}autofocus{% endif %}
+          />
+          <small id="password-hint" class="hint">8 to 64 characters.</small>
+          <p id="password-error" class="error-msg" role="alert">
+            {% if errors.get('password') %}Error: {{ errors['password'] }}{% endif %}
+          </p>
+        </div>
+
+        <div class="step-actions" hidden>
+          <button type="button" class="btn-next">Next Step</button>
+        </div>
+      </section>
+
+      <!-- STEP 2: CONTACT, AGE & PLAN -->
+      <section class="form-step" data-step="2" aria-labelledby="step-2-heading">
+        <h2 id="step-2-heading">Step 2: Profile &amp; Plan</h2>
+
+        <div class="field-group">
+          <label for="phone">Phone Number *</label>
+          <!--
+            WHY type="tel" INSTEAD OF type="number":
+            1. Phone numbers are identifiers, not mathematical quantities—increment/decrement
+               spinner arrows and scroll-wheel changes make no sense and cause accidental edits.
+            2. type="number" strips leading zeros (e.g., 0471... becomes 471...) and rejects
+               valid formatting characters like "+", "-", and spaces.
+            3. type="tel" triggers the dedicated telephone keypad on mobile devices while
+               allowing pattern validation.
+          -->
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            value="{{ form_data.get('phone', '') }}"
+            required
+            pattern="^\+?[0-9\s\-]{10,15}$"
+            title="Enter 10 to 15 characters using digits, spaces, hyphens, or an optional leading + (e.g. +91 98765-43210)."
+            autocomplete="tel"
+            aria-describedby="phone-hint phone-error"
+            aria-invalid="{{ 'true' if errors.get('phone') else 'false' }}"
+            {% if first_error_field == 'phone' %}autofocus{% endif %}
+          />
+          <small id="phone-hint" class="hint">Format: 10–15 characters (digits, spaces, hyphens, optional +).</small>
+          <p id="phone-error" class="error-msg" role="alert">
+            {% if errors.get('phone') %}Error: {{ errors['phone'] }}{% endif %}
+          </p>
+        </div>
+
+        <div class="field-group">
+          <label for="age">Age *</label>
+          <input
+            type="number"
+            id="age"
+            name="age"
+            value="{{ form_data.get('age', '') }}"
+            required
+            min="18"
+            max="100"
+            aria-describedby="age-hint age-error"
+            aria-invalid="{{ 'true' if errors.get('age') else 'false' }}"
+            {% if first_error_field == 'age' %}autofocus{% endif %}
+          />
+          <small id="age-hint" class="hint">Must be between 18 and 100.</small>
+          <p id="age-error" class="error-msg" role="alert">
+            {% if errors.get('age') %}Error: {{ errors['age'] }}{% endif %}
+          </p>
+        </div>
+
+        <fieldset
+          id="plan-group"
+          aria-describedby="plan-error"
+          aria-invalid="{{ 'true' if errors.get('plan') else 'false' }}"
+        >
+          <legend>Choose Account Plan *</legend>
+
+          <div class="choice-item">
+            <input
+              type="radio"
+              id="plan-free"
+              name="plan"
+              value="free"
+              required
+              {% if form_data.get('plan') == 'free' %}checked{% endif %}
+              {% if first_error_field == 'plan' %}autofocus{% endif %}
+            />
+            <label for="plan-free">Free Starter</label>
+          </div>
+
+          <div class="choice-item">
+            <input
+              type="radio"
+              id="plan-pro"
+              name="plan"
+              value="pro"
+              {% if form_data.get('plan') == 'pro' %}checked{% endif %}
+            />
+            <label for="plan-pro">Pro Developer</label>
+          </div>
+
+          <div class="choice-item">
+            <input
+              type="radio"
+              id="plan-enterprise"
+              name="plan"
+              value="enterprise"
+              {% if form_data.get('plan') == 'enterprise' %}checked{% endif %}
+            />
+            <label for="plan-enterprise">Enterprise Team</label>
+          </div>
+
+          <p id="plan-error" class="error-msg" role="alert">
+            {% if errors.get('plan') %}Error: {{ errors['plan'] }}{% endif %}
+          </p>
+        </fieldset>
+
+        <div class="step-actions" hidden>
+          <button type="button" class="btn-prev">Previous</button>
+          <button type="button" class="btn-next">Next Step</button>
+        </div>
+      </section>
+
+      <!-- STEP 3: INTERESTS & FILE UPLOAD -->
+      <section class="form-step" data-step="3" aria-labelledby="step-3-heading">
+        <h2 id="step-3-heading">Step 3: Interests &amp; Document</h2>
+
+        <fieldset
+          id="interests-group"
+          aria-describedby="interests-error"
+          aria-invalid="{{ 'true' if errors.get('interests') else 'false' }}"
+        >
+          <legend>Select Your Technical Interests (Choose at least 1) *</legend>
+
+          <div class="choice-item">
+            <input
+              type="checkbox"
+              id="interest-frontend"
+              name="interests"
+              value="frontend"
+              {% if 'frontend' in selected_interests %}checked{% endif %}
+              {% if first_error_field == 'interests' %}autofocus{% endif %}
+            />
+            <label for="interest-frontend">Frontend Architecture</label>
+          </div>
+
+          <div class="choice-item">
+            <input
+              type="checkbox"
+              id="interest-backend"
+              name="interests"
+              value="backend"
+              {% if 'backend' in selected_interests %}checked{% endif %}
+            />
+            <label for="interest-backend">Backend Systems</label>
+          </div>
+
+          <div class="choice-item">
+            <input
+              type="checkbox"
+              id="interest-security"
+              name="interests"
+              value="security"
+              {% if 'security' in selected_interests %}checked{% endif %}
+            />
+            <label for="interest-security">Web Security</label>
+          </div>
+
+          <div class="choice-item">
+            <input
+              type="checkbox"
+              id="interest-devops"
+              name="interests"
+              value="devops"
+              {% if 'devops' in selected_interests %}checked{% endif %}
+            />
+            <label for="interest-devops">DevOps &amp; Cloud</label>
+          </div>
+
+          <p id="interests-error" class="error-msg" role="alert">
+            {% if errors.get('interests') %}Error: {{ errors['interests'] }}{% endif %}
+          </p>
+        </fieldset>
+
+        <div class="field-group">
+          <label for="document">Upload Resume or ID Document *</label>
+          <input
+            type="file"
+            id="document"
+            name="document"
+            accept=".pdf,.png,.jpg,.jpeg"
+            required
+            aria-describedby="document-hint document-error"
+            aria-invalid="{{ 'true' if errors.get('document') else 'false' }}"
+            {% if first_error_field == 'document' %}autofocus{% endif %}
+          />
+          <small id="document-hint" class="hint">
+            Accepted formats: PDF, PNG, JPG. Maximum file size: 2 MB.
+          </small>
+          <p id="document-error" class="error-msg" role="alert">
+            {% if errors.get('document') %}Error: {{ errors['document'] }}{% endif %}
+          </p>
+        </div>
+
+        <div class="submit-row">
+          <button type="button" class="btn-prev" hidden>Previous</button>
+          <button type="submit" class="btn-submit">Complete Registration</button>
+        </div>
+      </section>
+    </form>
+  </main>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
